@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Gerador de Ícones CalcVidro</title>
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+            text-align: center;
+        }
+
+        canvas {
+            margin: 10px;
+            border: 1px solid #ccc;
+        }
+
+        .icon-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Gerador de Ícones CalcVidro</h1>
+    <p>Clique com o botão direito em cada ícone e salve com o nome indicado.</p>
+    <div class="icon-container" id="icons"></div>
+
+    <script>
+        const sizes = [72, 96, 128, 144, 152, 192, 384, 512];
+
+        function generateIcon(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            const r = size * 0.15; // corner radius
+
+            // Background gradient
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#1976d2');
+            gradient.addColorStop(1, '#1565c0');
+
+            // Rounded rectangle background
+            ctx.beginPath();
+            ctx.moveTo(r, 0);
+            ctx.lineTo(size - r, 0);
+            ctx.quadraticCurveTo(size, 0, size, r);
+            ctx.lineTo(size, size - r);
+            ctx.quadraticCurveTo(size, size, size - r, size);
+            ctx.lineTo(r, size);
+            ctx.quadraticCurveTo(0, size, 0, size - r);
+            ctx.lineTo(0, r);
+            ctx.quadraticCurveTo(0, 0, r, 0);
+            ctx.closePath();
+            ctx.fillStyle = gradient;
+            ctx.fill();
+
+            // Glass icon (window)
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = size * 0.05;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            const margin = size * 0.2;
+            const iconSize = size - margin * 2;
+            const iconR = size * 0.06;
+
+            // Outer rectangle
+            ctx.beginPath();
+            ctx.moveTo(margin + iconR, margin);
+            ctx.lineTo(margin + iconSize - iconR, margin);
+            ctx.quadraticCurveTo(margin + iconSize, margin, margin + iconSize, margin + iconR);
+            ctx.lineTo(margin + iconSize, margin + iconSize - iconR);
+            ctx.quadraticCurveTo(margin + iconSize, margin + iconSize, margin + iconSize - iconR, margin + iconSize);
+            ctx.lineTo(margin + iconR, margin + iconSize);
+            ctx.quadraticCurveTo(margin, margin + iconSize, margin, margin + iconSize - iconR);
+            ctx.lineTo(margin, margin + iconR);
+            ctx.quadraticCurveTo(margin, margin, margin + iconR, margin);
+            ctx.closePath();
+            ctx.stroke();
+
+            // Horizontal line
+            ctx.beginPath();
+            ctx.moveTo(margin, margin + iconSize / 2);
+            ctx.lineTo(margin + iconSize, margin + iconSize / 2);
+            ctx.stroke();
+
+            // Vertical line
+            ctx.beginPath();
+            ctx.moveTo(margin + iconSize / 2, margin);
+            ctx.lineTo(margin + iconSize / 2, margin + iconSize);
+            ctx.stroke();
+
+            // Sparkle
+            const sparkleX = margin + iconSize * 0.75;
+            const sparkleY = margin + iconSize * 0.25;
+            const sparkleSize = size * 0.04;
+
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            ctx.beginPath();
+            ctx.moveTo(sparkleX, sparkleY - sparkleSize);
+            ctx.lineTo(sparkleX + sparkleSize * 0.3, sparkleY - sparkleSize * 0.3);
+            ctx.lineTo(sparkleX + sparkleSize, sparkleY);
+            ctx.lineTo(sparkleX + sparkleSize * 0.3, sparkleY + sparkleSize * 0.3);
+            ctx.lineTo(sparkleX, sparkleY + sparkleSize);
+            ctx.lineTo(sparkleX - sparkleSize * 0.3, sparkleY + sparkleSize * 0.3);
+            ctx.lineTo(sparkleX - sparkleSize, sparkleY);
+            ctx.lineTo(sparkleX - sparkleSize * 0.3, sparkleY - sparkleSize * 0.3);
+            ctx.closePath();
+            ctx.fill();
+
+            return canvas;
+        }
+
+        sizes.forEach(size => {
+            const canvas = generateIcon(size);
+            canvas.id = `icon-${size}`;
+
+            const label = document.createElement('p');
+            label.textContent = `icon-${size}.png`;
+            label.style.fontWeight = 'bold';
+
+            const div = document.createElement('div');
+            div.appendChild(canvas);
+            div.appendChild(label);
+
+            document.getElementById('icons').appendChild(div);
+        });
+
+        // Auto-download for 192 and 512
+        setTimeout(() => {
+            [192, 512].forEach(size => {
+                const canvas = document.getElementById(`icon-${size}`);
+                if (canvas) {
+                    const link = document.createElement('a');
+                    link.download = `icon-${size}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                }
+            });
+        }, 1000);
+    </script>
+</body>
+
+</html>
